@@ -1,0 +1,29 @@
+MafiaCoop - story co-op mod for Mafia: The City of Lost Heaven
+Copyright (c) 2026 mafinovich
+The code of the mod and of the launcher: MIT License, see LICENSE.
+
+This project includes third-party software:
+
+- mafia-sdk (unofficial Mafia: The City of Lost Heaven SDK), Apache License 2.0, Copyright 2017-2019 Dávid Svitana
+  third_party/mafia-sdk, taken from the MafiaHub/rc1-oakwood vendor tree; what we changed: PATCHES.md in it
+- MinHook, BSD 2-Clause License, Copyright (C) 2009-2017 Tsuda Kageyu
+  third_party/minhook
+- ENet, MIT License, Copyright (c) 2002-2024 Lee Salzman
+  third_party/enet
+- Ultimate ASI Loader, MIT License, Copyright (c) 2023 ThirteenAG
+  third_party/ultimate-asi-loader; the d3d8to9 inside it: BSD 2-Clause License, Copyright (C) 2015 Patrick Mours
+- Mafia.WidescreenFix, a build of February 2024, MIT License, Copyright (c) 2018 ThirteenAG
+  third_party/widescreen-fix
+- Oswald, SIL Open Font License 1.1, Copyright 2016 The Oswald Project Authors
+  launcher/assets/Oswald-Medium.ttf, licence next to it
+
+What players get with the mod: launcher/licenses.txt, with the full texts.
+
+Not under the licence of this project:
+
+- The logo and the screenshots in launcher/assets, assets/logo.svg and the pictures in docs/images are based on or taken from Mafia: The City of
+  Lost Heaven, property of Take-Two Interactive.
+- assets/saves.bin holds saved games made by the game, which open its chapters and places in the mod's profile.
+- The Russian fonts (assets/fonts.zip) which the released launcher carries: their author is unknown, so they are not in the public sources.
+
+This project is not affiliated with or endorsed by Take-Two Interactive.

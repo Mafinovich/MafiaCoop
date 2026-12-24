@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- .NET Framework 4.8 comes with Windows 10 and 11: one small exe, nothing to install -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>MafiaCoop</AssemblyName>
+    <RootNamespace>MafiaCoop.Launcher</RootNamespace>
+    <!-- The mod's own, from the mod itself: they are released as one file -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\src\client\version.h')), '(?&lt;=MAFIACOOP_VERSION ")[\d.]+'))</Version>
+    <!-- Where newer versions are: a web address or a folder (Updater.cs). The releases of the public repository -->
+    <UpdateSource Condition="'$(UpdateSource)' == ''">https://github.com/Mafinovich/MafiaCoop/releases/latest/download</UpdateSource>
+    <UpdateKey Condition="'$(UpdateKey)' == ''">$(MSBuildThisFileDirectory)update_key.xml</UpdateKey>
+    <Mod Condition="'$(Mod)' == ''">$(MSBuildThisFileDirectory)..\build\src\client\RelWithDebInfo\MafiaCoop.asi</Mod>
+    <Authors>mafinovich</Authors>
+    <Product>Mafia COOP</Product>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>assets\icon.ico</ApplicationIcon>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
+    <Resource Include="assets\*.jpg;assets\*.ttf;assets\icon.ico" />
+  </ItemGroup>
+  <!-- The version of the mod's network protocol, from the mod itself: told apart from the host's before the game starts -->
+  <PropertyGroup>
+    <Protocol>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\src\client\net\protocol.h')), '(?&lt;=kProtocolVersion = )\d+'))</Protocol>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="Protocol" Value="$(Protocol)" />
+    <AssemblyMetadata Include="UpdateSource" Value="$(UpdateSource)" />
+  </ItemGroup>
+  <!-- What it puts into the game's folder (ModFiles.cs). The mod is built first -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(Mod)" LogicalName="MafiaCoop.asi" />
+    <EmbeddedResource Include="..\config\MafiaCoop.ini" LogicalName="MafiaCoop.ini" />
+    <EmbeddedResource Include="..\third_party\ultimate-asi-loader\d3d8.dll" LogicalName="d3d8.dll" />
+    <EmbeddedResource Include="..\third_party\ultimate-asi-loader\d3d8.ini" LogicalName="d3d8.ini" />
+    <EmbeddedResource Include="..\third_party\widescreen-fix\Mafia.WidescreenFix.asi" LogicalName="Mafia.WidescreenFix.asi" />
+    <EmbeddedResource Include="..\third_party\widescreen-fix\Mafia.WidescreenFix.ini" LogicalName="Mafia.WidescreenFix.ini" />
+    <EmbeddedResource Include="..\assets\fonts.zip" LogicalName="fonts.zip" Condition="Exists('..\assets\fonts.zip')" />
+    <EmbeddedResource Include="licenses.txt" LogicalName="licenses.txt" />
+    <EmbeddedResource Include="$(UpdateKey)" LogicalName="update_key.xml" Condition="Exists('$(UpdateKey)')" />
+  </ItemGroup>
+  <!-- Into the dev copy of the game, next to Game.exe, as the players will have it -->
+  <Target Name="CopyToDev" AfterTargets="Build" Condition="'$(NoDev)' == '' And Exists('$(MSBuildThisFileDirectory)..\MafiaDev\Game.exe')">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildThisFileDirectory)..\MafiaDev" ContinueOnError="true" />
+  </Target>
+</Project>

@@ -1,0 +1,12 @@
+<Application x:Class="MafiaCoop.Launcher.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Logo.xaml" />
+        <ResourceDictionary Source="ThemeDark.xaml" />
+        <ResourceDictionary Source="Controls.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

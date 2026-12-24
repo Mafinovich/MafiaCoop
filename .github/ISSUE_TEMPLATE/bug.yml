@@ -1,0 +1,49 @@
+name: Ошибка / Bug
+description: Что-то работает не так / Something goes wrong
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Версия мода / Version of the mod
+      description: Её показывает лаунчер / The launcher shows it
+      placeholder: 0.9.4
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Кем вы были / Who you were
+      options:
+        - Хост / The host
+        - Подключился к хосту / Joined a host
+        - Проверил на обоих / Both
+        - Игра не запустилась / The game did not start
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Что делали / What you did
+      placeholder: Сели вдвоём в машину, хост вёл... / We sat in one car, the host drove...
+    validations:
+      required: true
+  - type: textarea
+    id: seen
+    attributes:
+      label: Что увидели / What you saw
+      description: И что в это время видели другие игроки / And what the other players saw at that moment
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Логи / Logs
+      description: >-
+        MafiaCoop.log каждого игрока, лежит рядом с Game.exe. Скопируйте его до нового запуска игры. В нём есть ники игроков. /
+        MafiaCoop.log of every player, next to Game.exe. Copy it before you start the game again. It has the players' nicknames in it.
+  - type: textarea
+    id: more
+    attributes:
+      label: Ещё / Anything else
+      description: Сколько было игроков, через что соединялись, другие моды / How many players, how you connected, other mods

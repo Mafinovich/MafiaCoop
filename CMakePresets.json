@@ -1,0 +1,16 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "win32",
+      "displayName": "Visual Studio 2022, Win32",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "Win32",
+      "binaryDir": "${sourceDir}/build"
+    }
+  ],
+  "buildPresets": [
+    { "name": "debug", "configurePreset": "win32", "configuration": "Debug" },
+    { "name": "release", "configurePreset": "win32", "configuration": "RelWithDebInfo" }
+  ]
+}

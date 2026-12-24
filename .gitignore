@@ -1,0 +1,14 @@
+# Game dev copy, reference sources and big tools stay local
+/MafiaDev/
+/reference/
+/tools/ghidra_*/
+/ghidra/
+
+# Build output
+/build/
+/out/
+*.user
+.vs/
+/tools/jdk25/
+/launcher/bin/
+/launcher/obj/
