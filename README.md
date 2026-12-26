@@ -8,9 +8,7 @@ same Lost Heaven: the same traffic, the same people in the street, the same poli
 **[Download MafiaCoop.exe](https://github.com/Mafinovich/MafiaCoop/releases/latest/download/MafiaCoop.exe)** ·
 [What is new](CHANGELOG.md) · [Report a bug](https://github.com/Mafinovich/MafiaCoop/issues/new/choose) · [Support the mod](#supporting-the-mod)
 
-<!-- The trailer: put the video's id in both places and take the comment away
-[![Trailer](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID)
--->
+[![Trailer](https://img.youtube.com/vi/fvgBRquVRk8/maxresdefault.jpg)](https://www.youtube.com/watch?v=fvgBRquVRk8)
 
 | | |
 |---|---|

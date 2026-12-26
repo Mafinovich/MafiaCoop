@@ -8,9 +8,7 @@
 **[Скачать MafiaCoop.exe](https://github.com/Mafinovich/MafiaCoop/releases/latest/download/MafiaCoop.exe)** ·
 [Что нового](CHANGELOG.md) · [Сообщить об ошибке](https://github.com/Mafinovich/MafiaCoop/issues/new/choose) · [Поддержать](#поддержать-разработку)
 
-<!-- Трейлер: вписать номер ролика в два места и убрать этот комментарий
-[![Трейлер](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID)
--->
+[![Трейлер](https://img.youtube.com/vi/fvgBRquVRk8/maxresdefault.jpg)](https://www.youtube.com/watch?v=fvgBRquVRk8)
 
 | | |
 |---|---|
