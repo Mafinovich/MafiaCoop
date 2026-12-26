@@ -11,6 +11,7 @@
 #include "../gunfire.h"
 #include "../log.h"
 #include "../net/session.h"
+#include "../police.h"
 #include "../traffic/ai_humans.h"
 #include "remote_players.h"
 
@@ -503,6 +504,9 @@ namespace coop::weapon_drops
         // void C_Human::Do_WeaponDrop(): our player's drop key (and dying)
         void __fastcall DoWeaponDropHook(void* human, void* edx)
         {
+            // The police make it drop its weapon again and again: its owner does that, and we hear of it
+            if (!g_replaying && police::PuppetInScene(human) && Field<float>(human, game::kHumanHealth) > 0.0f)
+                return;
             const bool local = human && human == static_cast<void*>(game::LocalPlayer());
             if (local)
                 g_localThrow = true;

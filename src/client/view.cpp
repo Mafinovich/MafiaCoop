@@ -3,11 +3,14 @@
 #include <Windows.h>
 #include <Psapi.h>
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 
 #include "game/engine.h"
 #include "log.h"
+#include "net/session.h"
+#include "players/remote_players.h"
 
 namespace coop::view
 {
@@ -84,8 +87,68 @@ namespace coop::view
         using RenderFn = int(__stdcall*)(void*);
         RenderFn g_render = nullptr;
 
+        // In a wagon the camera stands still over our feet, and a head gets in front of it as soon as its owner stirs: our own (with a
+        // weapon out the engine does not show us there, without one it forgets to), and that of a player who came in by the same
+        // door and stands where we do. They are off only for the picture: bullets pass what is off
+        class HeadsInTheWay
+        {
+        public:
+            HeadsInTheWay()
+            {
+                auto* player = game::LocalPlayer();
+                S_vector camera;
+                if (!player || !game::RailwayOf(player) || !game::CameraPosition(camera)
+                    || Field<int>(&Field<uint8_t>(game::Game(), game::kGameCamera), game::kCameraMode) != game::kCameraInWagon)
+                {
+                    Tell(false, 0);
+                    return;
+                }
+                Hide(player->GetInterface()->humanObject.entity.frame);
+                const bool ourselves = m_count > 0;
+                for (uint8_t id = 0; id < net::kMaxPlayers; ++id)
+                    if (auto* puppet = static_cast<MafiaSDK::C_Human*>(players::PuppetOf(id)))
+                        if (auto* frame = puppet->GetInterface()->entity.frame; frame && game::RailwayOf(puppet) == game::RailwayOf(player))
+                        {
+                            const S_vector& at = Field<S_vector>(frame, game::kFramePosition);
+                            if (std::hypot(at.x - camera.x, at.z - camera.z) < kTooClose)
+                                Hide(frame);
+                        }
+                Tell(ourselves, m_count - ourselves);
+            }
+            ~HeadsInTheWay()
+            {
+                for (int i = 0; i < m_count; ++i)
+                    Field<uint32_t>(m_frames[i], game::kFrameFlags) |= 1;
+            }
+            HeadsInTheWay(const HeadsInTheWay&) = delete;
+
+        private:
+            static constexpr float kTooClose = 0.6f;  // m
+
+            void Hide(void* frame)
+            {
+                if (!frame || !(Field<uint32_t>(frame, game::kFrameFlags) & 1))
+                    return;
+                Field<uint32_t>(frame, game::kFrameFlags) &= ~1u;
+                m_frames[m_count++] = frame;
+            }
+
+            static void Tell(bool ourselves, int others)
+            {
+                static int told = 0;
+                const int now = others * 2 + ourselves;
+                if (now != told)
+                    LOG_IF(Rails, "view: not drawn in the wagon: ourselves %d, others %d", ourselves, others);
+                told = now;
+            }
+
+            void* m_frames[net::kMaxPlayers + 1] = {};
+            int m_count = 0;
+        };
+
         int __stdcall RenderHook(void* scene)
         {
+            const HeadsInTheWay hidden;
             LARGE_INTEGER from, to, frequency;
             QueryPerformanceCounter(&from);
             const int result = g_render(scene);
@@ -203,11 +266,10 @@ namespace coop::view
         {
             ApplyDistance();
             const auto engine = reinterpret_cast<uintptr_t>(GetModuleHandleA("LS3DF.dll"));
-            if (log::Enabled(log::Category::View) && engine)
-            {
+            if (engine)
                 game::Hook(engine + game::kSceneRenderInEngine, &RenderHook, &g_render);
+            if (log::Enabled(log::Category::View) && engine)
                 game::Hook(engine + game::kObjectLodInEngine, &ObjectLodHook, &g_objectLod);
-            }
             return game::Hook(game::kMissionUpdateSettings, &UpdateSettingsHook, &g_updateSettings);
         }
 

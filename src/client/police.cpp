@@ -282,12 +282,16 @@ namespace coop::police
         // both are put in place, then the camera, both animations, and for an arrest the countdown to the failure menu.
         // With a puppet, the camera, the menu and the locked controls are its owner's.
         void* g_startArrest = nullptr;
+        bool g_ourSceneIsFine = false;  // the host's own player: what the policeman has begun, for the others
         bool __cdecl OnArrest(void* human, void* policeman, void* aiState)
         {
             const uint8_t id = players::PuppetOwner(human);
-            if (id == players::kNoPlayer)
-                return false;
             const bool fine = Field<int32_t>(aiState, game::kArrestKind) == game::kArrestKindFine;
+            if (id == players::kNoPlayer)
+            {
+                g_ourSceneIsFine = fine;
+                return false;
+            }
             LOG("police: %s player %u", fine ? "fine" : "arrest", id);
             // The others go home
             reinterpret_cast<void(__thiscall*)(void*, void*, void*)>(g_startArrest)(Ai(), human, policeman);
@@ -340,19 +344,24 @@ namespace coop::police
         CameraFn g_arrestCamera = nullptr;
         void __fastcall ArrestCameraHook(void* camera, void* edx, void* policeman, void* human)
         {
-            const uint8_t id = players::PuppetOwner(human);
-            if (id == players::kNoPlayer)
-                return g_arrestCamera(camera, edx, policeman, human);
+            const uint8_t owner = players::PuppetOwner(human);
+            // Our own player's scene is the engine's here; the others play it with our puppet
+            const bool ours = owner == players::kNoPlayer;
+            if (ours)
+                g_arrestCamera(camera, edx, policeman, human);
+            if (ours && (net::GetMode() != net::Mode::Host || !net::IsActive() || human != static_cast<void*>(game::LocalPlayer())))
+                return;
+            const uint8_t id = ours ? net::LocalId() : owner;
             const auto& entity = static_cast<MafiaSDK::C_Human*>(human)->GetInterface()->entity;
             net::ArrestMsg arrest;
             arrest.player = id;
-            arrest.fine = g_watched[id].sceneIsFine;
+            arrest.fine = ours ? g_ourSceneIsFine : g_watched[id].sceneIsFine;
             arrest.scene = 1;
             traffic::RefOf(policeman, arrest.policeman);
             arrest.position = game::ToNet(entity.position);
             arrest.direction = game::ToNet(entity.rotation);
             net::Send(arrest);
-            g_puppetGoesToJail = !arrest.fine;
+            g_puppetGoesToJail = !ours && !arrest.fine;
             LOG("police: the scene with player %u, policeman %u", id, arrest.policeman.entity);
         }
 
@@ -480,8 +489,9 @@ namespace coop::police
             if (!ours)
             {
                 const int length = PlayScene(human, arrest.fine != 0);
-                if (arrest.fine)
-                    players::HoldPuppet(arrest.player, length > 0 ? length : 1);
+                // Until its owner is let go, which makes a fresh puppet. The host's own arrest is told by the scene alone
+                players::HoldPuppet(arrest.player, !arrest.fine ? kSceneLimit : length > 0 ? length : 1);
+                LOG("police: the scene of player %u, %d ms", arrest.player, length);
                 return;
             }
             g_sceneDue = 0;
@@ -502,6 +512,10 @@ namespace coop::police
             const DWORD now = GetTickCount();
             if (g_fineEndsAt && now >= g_fineEndsAt)
                 EndFine();
+            // The policeman's AI (0x516A2C) makes the arrested drop what they hold, every tick until the scene. Ours is the host's,
+            // it has only our puppet there: the weapon falls here, and the others get it as any other drop of ours
+            if (g_sceneDue && Field<float>(game::LocalPlayer(), game::kHumanHealth) > 0.0f)
+                reinterpret_cast<void(__fastcall*)(void*, void*)>(game::kHumanDoWeaponDrop)(game::LocalPlayer(), nullptr);
             if (g_sceneDue && now >= g_sceneDue)
             {
                 LOG("police: no scene came");
@@ -602,6 +616,12 @@ namespace coop::police
             const Watched* watched = WatchedOf(human);
             return PoliceWork() && human && RecordOf(human) && !(watched && (watched->sceneUntil || watched->jailed));
         }
+    }
+
+    bool PuppetInScene(const void* human)
+    {
+        const Watched* watched = WatchedOf(human);
+        return watched && watched->sceneUntil;
     }
 
     bool Want(void* human)

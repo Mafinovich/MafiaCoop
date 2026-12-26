@@ -87,9 +87,10 @@ namespace coop::railways
                 return;
             const auto* frame = data->entity.frame;
             const S_vector seen = frame ? const_cast<MafiaSDK::I3D_Frame*>(frame)->GetInterface()->position : S_vector{};
-            LOG("rail rider %s: in \"%s\" using \"%s\" wagon %d pos (%.2f, %.2f, %.2f) seen (%.2f, %.2f, %.2f) anim %u/%u", who,
+            LOG("rail rider %s: in \"%s\" using \"%s\" wagon %d pos (%.2f, %.2f, %.2f) seen (%.2f, %.2f, %.2f) anim %u/%u head ahead %.2f", who,
                 in ? NameOf(in) : "-", entering ? NameOf(entering) : "-", Field<int>(human, game::kHumanWagon), data->entity.position.x,
-                data->entity.position.y, data->entity.position.z, seen.x, seen.y, seen.z, data->animState, data->animStateLocal);
+                data->entity.position.y, data->entity.position.z, seen.x, seen.y, seen.z, data->animState, data->animStateLocal,
+                Field<S_vector>(human, game::kHumanNeckWay).z);
         }
 
         void Diagnose()

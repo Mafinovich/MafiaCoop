@@ -15,6 +15,8 @@ namespace coop::police
     // Host: the human is about to be deleted; whoever chases it stops, its record goes
     void Forget(void* human);
 
+    bool PuppetInScene(const void* human);  // host: an arrest or a fine is being played with this puppet
+
     // Host, the chat's commands. False: this ride has no police, or an arrest is being played with the human
     bool Want(void* human);    // they are after this human, whatever they did
     bool Pardon(void* human);  // they forget all of it, fines included, and whoever chased the human stops

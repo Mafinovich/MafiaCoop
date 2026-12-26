@@ -9,6 +9,7 @@
 #include "net/session.h"
 #include "players/remote_players.h"
 #include "traffic/ai_humans.h"
+#include "vehicles/railways.h"
 
 namespace coop::arms
 {
@@ -75,13 +76,28 @@ namespace coop::arms
         S_vector g_localPose = {};
         bool g_settingPose = false;
 
+        // The engine lets nobody look behind their back, but in a tram or a train it takes the way they face in the wagon's space
+        // for one in the world's: in a wagon that goes the other way it turned the heads to what is behind, and never ahead
+        bool Turn(SetPoseFn setPose, MafiaSDK::C_Human* human, void* edx, const S_vector& pose)
+        {
+            const net::RideRef ride = railways::RideOf(human);
+            if (ride.rail < 0)
+                return setPose(human, edx, pose);
+            S_vector& facing = human->GetInterface()->entity.rotation;
+            const S_vector inWagon = facing;
+            facing = railways::DirectionToWorld(ride, inWagon);
+            const bool done = setPose(human, edx, pose);
+            facing = inWagon;
+            return done;
+        }
+
         bool __fastcall SetPoseAimedHook(MafiaSDK::C_Human* human, void* edx, S_vector pose)
         {
             if (!g_settingPose && IsReplayed(human))
                 return false;  // its own AI must not move its aim
             if (human == static_cast<void*>(game::LocalPlayer()))
                 g_localPose = pose;
-            return g_setPoseAimed(human, edx, pose);
+            return Turn(g_setPoseAimed, human, edx, pose);
         }
 
         bool __fastcall SetPoseNormalHook(MafiaSDK::C_Human* human, void* edx, S_vector pose)
@@ -90,7 +106,7 @@ namespace coop::arms
                 return false;
             if (human == static_cast<void*>(game::LocalPlayer()))
                 g_localPose = pose;
-            return g_setPoseNormal(human, edx, pose);
+            return Turn(g_setPoseNormal, human, edx, pose);
         }
 
         bool Init()
@@ -258,7 +274,7 @@ namespace coop::arms
         if (!g_setPoseAimed || !g_setPoseNormal)
             return;
         g_settingPose = true;
-        (aimed ? g_setPoseAimed : g_setPoseNormal)(human, nullptr, pose);
+        Turn(aimed ? g_setPoseAimed : g_setPoseNormal, human, nullptr, pose);
         g_settingPose = false;
     }
 

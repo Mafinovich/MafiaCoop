@@ -279,6 +279,18 @@ namespace coop::respawn
             lock(us, 0);
         }
 
+        void LogCamera(const char* when)
+        {
+            const void* camera = &Field<uint8_t>(game::Game(), game::kGameCamera);
+            auto* frame = Field<MafiaSDK::I3D_Frame*>(camera, game::kCameraFrame);
+            if (!frame)
+                return;
+            const int pushed = (Field<int32_t>(camera, game::kCameraPushed + 4) - Field<int32_t>(camera, game::kCameraPushed)) / game::kCameraPushedSize;
+            LOG_IF(Police, "respawn: the camera %s: mode %d, field of view %.3f, far %.0f, %d put aside, %.2f m from us", when,
+                Field<int32_t>(camera, game::kCameraMode), Field<float>(frame, game::kFrameFov), Field<float>(frame, game::kCameraFar), pushed,
+                game::Distance(frame->GetInterface()->position, OurPosition()));
+        }
+
         void ComeBack()
         {
             Place place;
@@ -289,11 +301,16 @@ namespace coop::respawn
                 place.forward = game::Normalized(S_vector{Us()->GetInterface()->entity.rotation.x, 0.0f, Us()->GetInterface()->entity.rotation.z});
                 LOG("respawn: no free place among %u, the same one again", static_cast<unsigned>(g_places.size()));
             }
+            LogCamera("in the dark");
             Revive();
             auto& entity = Us()->GetInterface()->entity;
             entity.position = place.position;
             entity.rotation = place.forward;
-            reinterpret_cast<void(__thiscall*)(void*, void*)>(game::kCameraLink)(&Field<uint8_t>(game::Game(), game::kGameCamera), nullptr);
+            // An arrest's scene has put the camera aside and nobody takes it back: its narrow view would stay, as if we stood closer
+            void* const camera = &Field<uint8_t>(game::Game(), game::kGameCamera);
+            reinterpret_cast<void(__fastcall*)(void*)>(game::kCameraPopAll)(camera);
+            reinterpret_cast<void(__thiscall*)(void*, void*)>(game::kCameraLink)(camera, nullptr);
+            LogCamera("linked again");
             police::StartAfresh();
             combat::ShowLocalHealth();
             ++g_count;
@@ -381,6 +398,7 @@ namespace coop::respawn
                 if (!Over())
                     break;
                 Fade(false);
+                LogCamera("in the light");
                 g_lightCheck = GetTickCount() + kFadeMs + 500;
                 g_stage = Stage::Alive;
                 if (g_jailed)
@@ -446,6 +464,7 @@ namespace coop::respawn
         g_sceneKnown = sceneMs > 0;
         Enter(Stage::Arrested, g_sceneKnown ? std::min<DWORD>(sceneMs, kSceneMostMs) : kSceneMostMs);
         LOG("respawn: under arrest, %d ms", sceneMs);
+        LogCamera("in the scene");
         return true;
     }
 

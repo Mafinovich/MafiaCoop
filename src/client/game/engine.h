@@ -99,7 +99,9 @@ namespace coop::game
     // Items of 16 bytes, the id a uint16 (after mafia-re): the right hand, the pockets, under the coat, the big weapon...
     constexpr uintptr_t kInventoryItems = 0x20;
     constexpr int kInventoryItemCount = 12;
-    constexpr uintptr_t kHumanPose = 0xA7C;               // S_vector, where the upper body and arms aim (set by PoseSetPose*)
+    constexpr uintptr_t kHumanNeckWay = 0x2CC;            // S_vector in its own space, where the head is turned: z 1 is ahead (mafia-re)
+    constexpr uintptr_t kHumanPose = 0xA7C;               // S_vector, where the upper body and arms aim (set by PoseSetPose*;
+                                                          // C_human's constructor and GameInit leave it as the memory was)
     // Shooting (names from mafia-re). A press of Do_Shoot only aims when the weapon is not up yet (+0x1E5, 250 ms of
     // "aimed" fire steps), and Shooting makes the round once the fire steps of the last one are over. It spreads the
     // line from the muzzle to +0x200 by the weapon's accuracy (item table +0x88) times the shooting property; for the
@@ -347,6 +349,13 @@ namespace coop::game
     constexpr uintptr_t kInventory = 0x480;               // in C_human
     constexpr uintptr_t kInventoryClear = 0x0047B020;     // void __fastcall(inventory)
     constexpr uintptr_t kCameraLink = 0x005ED1E0;         // void __thiscall(camera, I3D_frame*): with none it goes back behind our player
+    constexpr uintptr_t kCameraFrame = 0x4;               // in the camera: I3D_camera*
+    constexpr uintptr_t kCameraMode = 0x10;               // int, 1-3 on foot, 6 a death, 7-16 in a car, 22 it stands still (a scene)
+    constexpr int kCameraInWagon = 17;                    // from the eyes, 1.85 m over the feet
+    constexpr uintptr_t kCameraPushed = 0x6C;             // the states a scene put aside: begin, then the end; 16 bytes each (mode,
+    constexpr int kCameraPushedSize = 16;                 // field of view, near, far)
+    constexpr uintptr_t kCameraPopAll = 0x005ED120;       // void __fastcall(camera): back to the first of them; as when a game ends
+    constexpr uintptr_t kFrameFov = 0x140;                // in I3D_camera: float
     constexpr uintptr_t kHudFadeInOut = 0x005FA370;       // void __thiscall(hud, bool dark, int ms, uint color)
 
     // The menus (mafia-re)

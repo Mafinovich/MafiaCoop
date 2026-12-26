@@ -32,7 +32,7 @@ same Lost Heaven: the same traffic, the same people in the street, the same poli
 **Good to know before you play:**
 
 - It was mostly played by two. The mod is written for four, but three and four players were checked only briefly.
-- Coming back to the city after death without the menu, and the inventory which does not stop the game, are new in 0.9.4. They were
+- Coming back to the city after death without the menu, and the inventory which does not stop the game, came in 0.9.4. They were
   checked in test windows, not yet in long games with real players.
 - Two rare crashes are known, their cause is not found yet (see [CHANGELOG](CHANGELOG.md)).
 - The gun shop still stops the game, the host's for everybody.
@@ -159,7 +159,7 @@ The password keeps strangers out, but it is not strong protection: do not use on
 "Run anyway". If in doubt, build it from the sources.
 
 **"Different versions of the mod".** Everybody has to have the same version. Restart the launcher on both computers, it will find the new one.
-0.9.4 does not play with 0.9.3 and older.
+0.9.4 and newer do not play with 0.9.3 and older.
 
 **"Host not found".** Check the address, whether the host's game runs, whether both are in the same VPN network, and whether the firewall lets
 `Game.exe` through.

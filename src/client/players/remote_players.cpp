@@ -88,6 +88,13 @@ namespace coop::players
             // Enemy actors are the police's type from the start, and the police cannot hit the police
             Field<uint32_t>(human, game::kHumanType) = game::kHumanTypePlayer;
 
+            // The engine leaves whatever was in the memory there, and ApplyPose eases on from it: a number out of nowhere
+            // could turn the upper half anywhere, and not a number takes it off
+            S_vector& pose = Field<S_vector>(human, game::kHumanPose);
+            const S_vector left = pose, theirs = ToVector(state.pose);
+            pose = game::IsFinite(theirs) ? theirs : ToVector(state.position);
+            LOG_IF(Puppets, "a new puppet's pose: (%.1f, %.1f, %.1f), the game left (%g, %g, %g)", pose.x, pose.y, pose.z, left.x, left.y, left.z);
+
             auto& entity = human->GetInterface()->entity;
             entity.rotation = ToVector(state.rotation);
             return human;
@@ -158,7 +165,9 @@ namespace coop::players
                     return;
                 current = target;
             }
-            const S_vector pose = Lerp(current, ToVector(state.pose), 1.0f - std::exp(-kSmoothing * dt));
+            // In a wagon the point goes along with it, and one left on the way is soon behind; the engine turns the head gradually itself
+            const bool rides = state.ride.rail >= 0;
+            const S_vector pose = rides ? target : Lerp(current, target, 1.0f - std::exp(-kSmoothing * dt));
             arms::SetPose(puppet, state.aiming != 0, pose);
         }
 

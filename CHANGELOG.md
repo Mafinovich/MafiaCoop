@@ -2,7 +2,17 @@
 
 Everybody in a game needs the same version. / У всех в игре должна быть одна версия.
 
-## 0.9.4
+## 0.9.5 (2026-12-27)
+
+Plays together with 0.9.4, but the fixes need it on both sides. / Играет вместе с 0.9.4, но для исправлений нужна у обоих.
+
+- Trams and the metro: heads no longer turn backwards, and your own head no longer gets in the camera. / Трамваи и метро: головы больше не
+  выворачиваются назад, и своя голова не лезет в камеру.
+- After an arrest the camera is back at its usual distance. / После ареста камера снова на обычном расстоянии.
+- The host's arrest is seen by the others. / Арест хоста видят остальные.
+- Under arrest every player drops the weapon in hand, not only the host. / При аресте оружие из рук роняет любой игрок, а не только хост.
+
+## 0.9.4 (2026-12-25)
 
 **Does not play together with 0.9.3 and older. / Не играет вместе с 0.9.3 и более старыми.**
 

@@ -488,7 +488,19 @@ namespace coop::railways
         state.ridePosition = ToNet(entity.position);
         state.rideFacing = ToNet(entity.rotation);
         state.rotation = ToNet(DirectionToWorld(state.ride, entity.rotation));
-        state.pose = ToNet(ToWagon(state.ride, ToVector(state.pose)));
+        // The engine turns no head of its player in a wagon (0x593B42), so the last point is one from before the doors. They look
+        // where the camera does, as on foot
+        S_vector lookAt = ToVector(state.pose);
+        MafiaSDK::I3D_Frame* const* const slot = game::CameraSlot();
+        const void* const camera = slot ? *slot : nullptr;
+        if (camera)
+        {
+            constexpr float kLookAhead = 10.0f;  // m, the engine's
+            const S_vector& from = Field<S_vector>(camera, game::kFramePosition);
+            const S_vector ahead = game::Normalized(Field<S_vector>(camera, game::kFrameDirection));
+            lookAt = {from.x + ahead.x * kLookAhead, from.y + ahead.y * kLookAhead, from.z + ahead.z * kLookAhead};
+        }
+        state.pose = ToNet(ToWagon(state.ride, lookAt));
     }
 
     void OnLocalUse(void* actor)
