@@ -6,7 +6,7 @@ A co-op mod for the original **Mafia: The City of Lost Heaven** (2002), by **maf
 same Lost Heaven: the same traffic, the same people in the street, the same police, trams and drawbridges.
 
 **[Download MafiaCoop.exe](https://github.com/Mafinovich/MafiaCoop/releases/latest/download/MafiaCoop.exe)** ·
-[What is new](CHANGELOG.md) · [Report a bug](https://github.com/Mafinovich/MafiaCoop/issues/new/choose)
+[What is new](CHANGELOG.md) · [Report a bug](https://github.com/Mafinovich/MafiaCoop/issues/new/choose) · [Support the mod](#supporting-the-mod)
 
 <!-- The trailer: put the video's id in both places and take the comment away
 [![Trailer](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID)
@@ -220,6 +220,13 @@ and only the author can sign an update (`tools\release.ps1`). A launcher you bui
 
 The host's game is the one that decides: it runs traffic, pedestrians and police, the others show the same. Each player's own game decides about
 that player and the car they drive.
+
+## Supporting the mod
+
+The mod is free, and updates are released to everyone at the same time. Donations are voluntary and go towards development:
+
+- [Ko-fi](https://ko-fi.com/mafinovich): worldwide
+- [Boosty](https://boosty.to/mafinovich): Russia and the CIS
 
 ## Licences
 

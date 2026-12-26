@@ -6,7 +6,7 @@
 и тому же Лост-Хэвену: общий трафик, одни и те же прохожие, полиция, трамваи и разводные мосты.
 
 **[Скачать MafiaCoop.exe](https://github.com/Mafinovich/MafiaCoop/releases/latest/download/MafiaCoop.exe)** ·
-[Что нового](CHANGELOG.md) · [Сообщить об ошибке](https://github.com/Mafinovich/MafiaCoop/issues/new/choose)
+[Что нового](CHANGELOG.md) · [Сообщить об ошибке](https://github.com/Mafinovich/MafiaCoop/issues/new/choose) · [Поддержать](#поддержать-разработку)
 
 <!-- Трейлер: вписать номер ролика в два места и убрать этот комментарий
 [![Трейлер](https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID)
@@ -216,6 +216,13 @@ dotnet build launcher -c Release
 
 Всё решает игра хоста: в ней едет трафик, ходят прохожие и работает полиция, остальные показывают то же самое. За самого игрока и за машину, которую
 он ведёт, отвечает игра этого игрока.
+
+## Поддержать разработку
+
+Мод бесплатный, обновления выходят для всех одновременно. Донаты добровольные и идут на разработку:
+
+- [Boosty](https://boosty.to/mafinovich): Россия и СНГ
+- [Ko-fi](https://ko-fi.com/mafinovich): остальные страны
 
 ## Лицензии
 
